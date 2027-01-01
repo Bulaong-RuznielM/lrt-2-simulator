@@ -67,7 +67,7 @@ function smoothPts(pts, passes = 3, win = 7) {
 }
 
 export async function loadTrack() {
-  const res = await fetch('data/stations-lrt2.json');
+  const res = await fetch(new URL('../../data/stations-lrt2.json', import.meta.url));
   const raw = await res.json();
 
   // Build dense spline through the R-6 waypoints

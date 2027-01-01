@@ -2,6 +2,10 @@
 
 A **zero-bundler, native ES-module Three.js** 3D web train simulator of the Philippines **Manila LRT Line 2 (Purple Line / Megatren)**, spanning all **13 operational stations** from **PL01 Recto** to **PL13 Antipolo** (`17.6 km` total route length) aboard the **LRTA 2000 class** 4-car heavy-rail EMU.
 
+> [!TIP]
+> ### Play Online (GitHub Pages)
+> **[▶ Launch LRT-2 Simulator on GitHub Pages](https://bulaong-ruznielm.github.io/lrt-2-simulator/)**
+
 > [!IMPORTANT]
 > ## Credits & Attribution — LRT-1 Simulator Open Beta (Biyernes Games)
 >

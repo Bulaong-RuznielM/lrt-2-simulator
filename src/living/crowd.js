@@ -17,7 +17,7 @@ export async function makeCrowd(world, track) {
 
   let avatarCount = 13;
   try {
-    const info = await fetch('people/people.json').then(r => r.json());
+    const info = await fetch(new URL('../../people/people.json', import.meta.url)).then(r => r.json());
     avatarCount = info.people?.length || 13;
   } catch {
     avatarCount = 13;
