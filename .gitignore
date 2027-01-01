@@ -1,0 +1,15 @@
+# Python / QA artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+tests/qa_shots/
+qa_shots/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

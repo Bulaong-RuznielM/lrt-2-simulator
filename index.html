@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LRT-2 Simulator — Purple Line (Three.js)</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="LRT-2 simulator 3D view"></canvas>
+
+<!-- MAIN MENU -->
+<section id="menu">
+  <div class="menu-card">
+    <div class="brand-row">
+      <span class="line-badge">LINE 2 · PURPLE LINE</span>
+      <span style="font-size:12px;color:#cbd5e1;">17.6 km · 13 Stations · LRTA 2000 Class</span>
+    </div>
+    <h1>LRT-2 Simulator <span>Megatren</span></h1>
+    <p class="subtitle">Recto ↔ Antipolo · Siemens TBS100 GoA 2 ATO/ATP · Katipunan Underground · Santolan Island Platform</p>
+
+    <div class="menu-grid">
+      <label class="field">Route
+        <select id="selRoute">
+          <option value="fullEast">Full Line: Recto → Antipolo</option>
+          <option value="fullWest">Full Line: Antipolo → Recto</option>
+          <option value="tunnelRun" selected>Tunnel Run: Cubao → Katipunan → Santolan</option>
+          <option value="eastExt">2021 East Ext: Santolan → Antipolo</option>
+          <option value="westUbelt">University Belt: Cubao → Recto</option>
+          <option value="free">Free Will: Drive Anywhere</option>
+        </select>
+      </label>
+      <label class="field">Driving Mode (TBS100)
+        <select id="selMode">
+          <option value="ato" selected>ATO GoA 2 (Authentic Semi-Auto)</option>
+          <option value="atp">Manual (ATP Protected)</option>
+          <option value="manual">Manual (Advisory Only)</option>
+        </select>
+      </label>
+      <label class="field">Traction Inverter (VVVF)
+        <select id="selInverter">
+          <option value="toshiba" selected>Toshiba IGBT-VVVF (2003 Original)</option>
+          <option value="woojin">Woojin IGBT-VVVF (2021 Upgraded)</option>
+        </select>
+      </label>
+      <label class="field">Time &amp; Weather
+        <select id="selTime">
+          <option value="0" selected>Daytime (10:30)</option>
+          <option value="1">Golden Sunset (17:45)</option>
+          <option value="2">Night (20:30)</option>
+          <option value="3">Sunrise (06:15)</option>
+        </select>
+      </label>
+      <label class="field">Rain
+        <select id="selRain">
+          <option value="off" selected>Clear</option>
+          <option value="light">Light Rain</option>
+          <option value="heavy">Heavy Rain</option>
+        </select>
+      </label>
+      <label class="field">Graphics Quality
+        <select id="selQuality">
+          <option value="high" selected>High (Bloom + Shadows)</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low (Fast)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="menu-actions">
+      <button id="btnDrive" class="primary">Drive LRT-2</button>
+      <button id="btnShowroom" class="gold">3D Wrap Showroom</button>
+      <button id="btnHelpMenu">Controls</button>
+    </div>
+    <p id="loadStatus" class="menu-note">Loading R-6 corridor, 13 stations, Katipunan underground tunnel, and LRTA 2000 class train…</p>
+  </div>
+</section>
+
+<!-- 3D SHOWROOM OVERLAY -->
+<section id="showroom" hidden>
+  <header>
+    <div>
+      <strong>LRTA 2000 Class · 3D Livery Showroom</strong>
+      <span style="display:block;font-size:12px;color:#cbd5e1;">Drag to orbit · Scroll to zoom · Cars Mc1 (2001) + M1 (2002 w/ pantograph)</span>
+    </div>
+    <button id="btnCloseShowroom" class="primary">Use This Train</button>
+  </header>
+  <footer>
+    <div id="wrapButtons" class="wrap-list"></div>
+  </footer>
+</section>
+
+<!-- DRIVING HUD -->
+<div id="hud" hidden>
+  <div class="hud-top">
+    <div id="tripCard">
+      <strong id="nextStn">PL08 Araneta Center–Cubao</strong>
+      <span id="tripMeta">0 m · STOPPED · Doors Closed</span>
+      <span id="tunnelTag" hidden>KATIPUNAN UNDERGROUND</span>
+    </div>
+    <div class="hud-tools">
+      <button id="bView">View: Cab (V)</button>
+      <button id="bMode">Mode: ATO (M)</button>
+      <button id="bTime">Time (T)</button>
+      <button id="bRain">Rain</button>
+      <button id="bHelp">Help</button>
+      <button id="bMenu">Menu</button>
+    </div>
+  </div>
+
+  <div id="paBanner" hidden></div>
+  <div id="hoverTip" hidden></div>
+  <div id="switchBar" hidden></div>
+
+  <div class="hud-bottom">
+    <div id="speedCard">
+      <strong id="kmh">0</strong><span style="font-size:12px;color:#94a3b8;margin-left:4px;">km/h</span>
+      <span id="lim">LIMIT 80 · 1,500 V DC</span>
+    </div>
+    <div id="driveBar">
+      <button id="bBrake">Brake (S)</button>
+      <output id="notchOut">N</output>
+      <button id="bPower">Power (W)</button>
+      <button id="bAto">ATO Start (B)</button>
+      <button id="bDoorL">Doors L (A)</button>
+      <button id="bDoorR">Doors R (D)</button>
+      <button id="bHorn">Horn (H)</button>
+      <button id="bEb">EB (Space)</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELP DIALOG -->
+<dialog id="help">
+  <h2 style="margin:0 0 6px;color:#f8fafc;">LRT-2 Simulator Controls</h2>
+  <table>
+    <tr><th>W / S</th><td>Master controller: more power / more brake</td></tr>
+    <tr><th>B</th><td>Engage Siemens TBS100 <strong>ATO Start</strong> (GoA 2 auto drive &amp; precision stop)</td></tr>
+    <tr><th>M</th><td>Cycle mode: <strong>ATO GoA 2</strong> / <strong>ATP Protected</strong> / <strong>Manual Advisory</strong></td></tr>
+    <tr><th>A / D</th><td>Open or close Left / Right passenger doors (Santolan Island opens LEFT!)</td></tr>
+    <tr><th>Space</th><td>Emergency brake</td></tr>
+    <tr><th>K / P / L</th><td>Cab power key / Pantographs (M1 &amp; M2) / Headlights</td></tr>
+    <tr><th>O / H</th><td>Windscreen wiper / Dual-tone horn</td></tr>
+    <tr><th>Q / E</th><td>Toggle next switch ahead (incl. Anonas pocket &amp; Santolan Depot leads)</td></tr>
+    <tr><th>V / C / F</th><td>Cycle camera (Cab, Outside, Saloon PIDS, Trackside) / Free Cam / Walk</td></tr>
+    <tr><th>T / X</th><td>Cycle Time of Day / Save PNG Screenshot</td></tr>
+    <tr><th>Mouse Drag</th><td>Orbit camera in Outside/Free view, or click 3D cab buttons</td></tr>
+  </table>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<script type="module" src="src/core/main.js"></script>
+</body>
+</html>
